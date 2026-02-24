@@ -1,15 +1,21 @@
-import fastify from "fastify";
+import "dotenv/config";
 
-const server = fastify();
+import main from "./app";
 
-server.get("/ping", async (request, reply) => {
-  return "pong\n";
-});
+const start = async () => {
+  try {
+    const server = await main();
 
-server.listen({ port: 8080 }, (err, address) => {
-  if (err) {
-    console.error(err);
+    const address = await server.listen({
+      port: Number(process.env.PORT) || 8000,
+      host: "0.0.0.0"
+    });
+
+    server.log.info(`Server listening at ${address}`);
+  } catch (err) {
+    console.error("Error starting server:", err);
     process.exit(1);
   }
-  console.log(`Server listening at ${address}`);
-});
+};
+
+start();
